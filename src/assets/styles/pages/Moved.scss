@@ -1,0 +1,74 @@
+@import "../variables.scss";
+
+.moved {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-lg;
+  background-color: var(--bg-secondary);
+  @include theme-transition;
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+
+    h1 {
+      margin-bottom: $spacing-md;
+      text-wrap: balance;
+    }
+
+    p {
+      margin-bottom: $spacing-xl;
+      color: var(--text-secondary);
+      font-size: 1.125rem;
+      text-wrap: pretty;
+    }
+
+    strong {
+      color: var(--text-primary);
+    }
+
+    .btn {
+      min-height: 48px;
+      font-size: 1rem;
+      text-decoration: none;
+    }
+  }
+
+  &__logo {
+    width: 160px;
+    margin-bottom: $spacing-xl;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  &__admin {
+    margin-top: $spacing-lg;
+    padding: $spacing-sm;
+    border: none;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
