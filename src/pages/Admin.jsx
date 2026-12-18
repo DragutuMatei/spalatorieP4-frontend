@@ -8,6 +8,7 @@ import AXIOS from "../utils/Axios_config";
 import { toast_error, toast_success } from "../utils/Toasts";
 import { useSocket } from "../utils/SocketContext";
 import { useAuth } from "../utils/AuthContext";
+import { google_auth } from "../utils/fire_config";
 import LoadingSpinner from "../components/LoadingSpinner";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
@@ -182,6 +183,9 @@ const extractCreatedAt = (entry) => {
 const sortByCreatedAtDesc = (list = []) =>
   [...list].sort((a, b) => extractCreatedAt(b) - extractCreatedAt(a));
 
+// Doar acest cont vede comutatorul "Spălătorie activă"; backend-ul verifică și el contul
+const LAUNDRY_OWNER_EMAIL = "mateidr7@gmail.com";
+
 function Admin() {
   const { user, loading } = useAuth();
   const socket = useSocket();
@@ -192,6 +196,7 @@ function Admin() {
     m1Enabled: true,
     m2Enabled: true,
     blockPastSlots: false,
+    laundryActive: true,
   });
   const [users, setUsers] = useState([]);
   const [bookings, setBookings] = useState([]);
@@ -746,6 +751,50 @@ function Admin() {
         ...prev,
         [key]: key === "blockPastSlots" ? Boolean(previousValue) : previousValue,
       }));
+    } finally {
+      setSavingSetting(null);
+    }
+  };
+
+  const isLaundryOwner =
+    google_auth.currentUser?.email?.toLowerCase() === LAUNDRY_OWNER_EMAIL;
+  const laundryActive = settings.laundryActive !== false;
+
+  const toggleLaundryActive = async () => {
+    const key = "laundryActive";
+    if (savingSetting === key) {
+      return;
+    }
+
+    const nextValue = !laundryActive;
+    if (
+      !nextValue &&
+      !window.confirm(
+        "Toți utilizatorii vor vedea doar pagina care îi trimite la spalatorie.osfiir.ro. Va funcționa doar panoul de admin. Continui?"
+      )
+    ) {
+      return;
+    }
+
+    setSavingSetting(key);
+    try {
+      const token = await google_auth.currentUser.getIdToken();
+      const rasp = await AXIOS.post(
+        "/api/settings",
+        { key, value: nextValue },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (rasp.data.success) {
+        setSettings((prev) => ({ ...prev, laundryActive: nextValue }));
+        toast_success(
+          `Spălătoria a fost ${nextValue ? "activată" : "dezactivată"}!`
+        );
+      }
+    } catch (error) {
+      console.error("Laundry status error:", error);
+      toast_error(
+        error?.response?.data?.message || "Eroare la salvarea setărilor!"
+      );
     } finally {
       setSavingSetting(null);
     }
@@ -1410,6 +1459,33 @@ function Admin() {
                   }
                 />
               </div>
+
+              {isLaundryOwner && (
+                <div className="admin__settings-item">
+                  <div className="label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                      <line x1="12" y1="2" x2="12" y2="12" />
+                    </svg>
+                    Spălătorie activă
+                    <span className="status">{laundryActive ? "Da" : "Nu"}</span>
+                  </div>
+                  <div
+                    className={`toggle ${laundryActive ? "toggle--active" : ""}`}
+                    role="switch"
+                    aria-checked={laundryActive}
+                    aria-label="Spălătorie activă"
+                    tabIndex={0}
+                    onClick={toggleLaundryActive}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleLaundryActive();
+                      }
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
