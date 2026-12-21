@@ -33,7 +33,7 @@ const rooms = (() => {
   return allRooms;
 })();
 
-function Auth() {
+function Auth({ loginOnly = false }) {
   const { user, loading, register, signInWithGoogle, signUserOut } = useAuth();
   const navigate = useNavigate();
   const { theme } = useTheme();
@@ -183,19 +183,23 @@ function Auth() {
               </button>
             </div>
 
-            <div className="auth__divider">
-              <span>sau</span>
-            </div>
+            {!loginOnly && (
+              <>
+                <div className="auth__divider">
+                  <span>sau</span>
+                </div>
 
-            <div className="auth__actions">
-              <button
-                className="btn btn-secondary"
-                onClick={() => setShowRegister(true)}
-                disabled={isSubmitting}
-              >
-                Înregistrează-te
-              </button>
-            </div>
+                <div className="auth__actions">
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => setShowRegister(true)}
+                    disabled={isSubmitting}
+                  >
+                    Înregistrează-te
+                  </button>
+                </div>
+              </>
+            )}
           </>
         ) : (
           <>

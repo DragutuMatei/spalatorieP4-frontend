@@ -238,6 +238,7 @@ button {
   
   &:hover:not(:disabled) {
     background-color: var(--primary-green);
+    color: white;
     transform: translateY(-1px);
   }
 }
