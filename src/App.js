@@ -40,9 +40,15 @@ function AppContent() {
   }
 
   // Când spălătoria e dezactivată rămâne accesibil doar panoul de admin
-  const isAdminPage =
-    /^\/admin\/?$/i.test(pathname) && user?.role === "admin";
-  if (!laundryActive && !isAdminPage) {
+  const isAdminPath = /^\/admin\/?$/i.test(pathname);
+  if (!laundryActive && isAdminPath && !user) {
+    return (
+      <main className="main-content">
+        <Auth loginOnly />
+      </main>
+    );
+  }
+  if (!laundryActive && !(isAdminPath && user?.role === "admin")) {
     return <Moved />;
   }
 

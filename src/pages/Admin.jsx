@@ -853,7 +853,7 @@ function Admin() {
     if (
       !nextValue &&
       !window.confirm(
-        "Toți utilizatorii vor vedea doar pagina care îi trimite la spalatorie.osfiir.ro. Va funcționa doar panoul de admin. Continui?"
+        `Toți utilizatorii (${users.length}) vor primi un mail că spălătoria s-a mutat pe spalatorie.osfiir.ro și vor vedea doar pagina care îi trimite acolo. Va funcționa doar panoul de admin. Continui?`
       )
     ) {
       return;
@@ -872,6 +872,16 @@ function Admin() {
         toast_success(
           `Spălătoria a fost ${nextValue ? "activată" : "dezactivată"}!`
         );
+        const { movedEmail } = rasp.data;
+        if (movedEmail?.error) {
+          toast_error("Mailurile despre mutare nu au putut fi trimise!");
+        } else if (movedEmail?.failed > 0) {
+          toast_error(
+            `Mail trimis la ${movedEmail.sent} din ${movedEmail.total} utilizatori. ${movedEmail.failed} nu au primit.`
+          );
+        } else if (movedEmail) {
+          toast_success(`Mail trimis la ${movedEmail.sent} utilizatori!`);
+        }
       }
     } catch (error) {
       console.error("Laundry status error:", error);
